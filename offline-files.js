@@ -6,7 +6,7 @@ const offlineFiles = {
     "assets/web/icon-180.png": "8409023b9713b9b8",
     "manifest.webmanifest": "bd200826c7adb01a",
     "assets/fonts/nunito.woff2": "a2617a6bc8c34ea9",
-    "styles.css": "40f99346a8d0f28e",
+    "styles.css": "567dddeb9dca70a2",
     "assets/bisani_pharmaceutics_logo_without_caption_black_bg.png": "4d387ab0bc7524f9",
     "images.js": "cb4009e4f14d4f9e",
     "catalogue.js": "405ff35d946f1ef9",
