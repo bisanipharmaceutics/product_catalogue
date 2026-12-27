@@ -1,10 +1,4 @@
 // ======================================
-// URL PARAMS - CHECK FOR "VIEW ALL" MODE
-// ======================================
-const urlParams = new URLSearchParams(window.location.search);
-const showAllProducts = urlParams.get('view') === 'all';
-
-// ======================================
 // PRODUCT DATA (SPECIALITY → PRODUCTS)
 // ======================================
 const data = {
@@ -57,359 +51,271 @@ const data = {
     ]
 };
 
+// Picture files and their sizes come from images.js (see tools/convert-images.js).
+
 // ======================================
 // STATE
 // ======================================
-let currentView = 'categories';
-let currentCategory = null;
-let currentProductIndex = 0;
-let allProducts = [];
-let filteredProducts = [];
+const showAllProducts = new URLSearchParams(window.location.search).get('view') === 'all';
+
+let allProducts = [];       // every name on the All Products screen
+let foundProducts = [];     // the names matching the current search
+let viewerProducts = [];    // the names listed beside the open product
+let viewerContext = '';     // speciality name, or "All Products"
+
+// Screens stack: the page underneath stays as it was (search text, results,
+// scroll position) and is only made invisible while another screen covers it.
+const openScreens = [];
+
+const byId = id => document.getElementById(id);
 
 // ======================================
-// INIT
+// START
 // ======================================
 document.addEventListener('DOMContentLoaded', () => {
-    setupEventListeners();
-    
+    byId('searchInput').addEventListener('input', () => {
+        handleSearch();
+        window.scrollTo(0, 0);
+    });
+    byId('backBtn').addEventListener('click', () => {
+        window.location.href = 'categories.html';
+    });
+    document.addEventListener('click', handleClick);
+    document.addEventListener('error', handleImageError, true);
+
     if (showAllProducts) {
-        showAllProductsView();
+        showAllProductsPage();
     } else {
-        showCategories();
+        showSpecialitiesPage();
     }
 });
 
-// ======================================
-// EVENT LISTENERS
-// ======================================
-function setupEventListeners() {
-    // Search input
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput) {
-        searchInput.addEventListener('input', handleSearch);
-    }
+function handleClick(event) {
+    const target = event.target.closest('[data-action]');
+    if (!target) return;
 
-    // Back button
-    const backBtn = document.getElementById('backBtn');
-    if (backBtn) {
-        backBtn.addEventListener('click', goBack);
-    }
+    const { action, name } = target.dataset;
+    if (action === 'speciality') openSpeciality(name, target);
+    if (action === 'product') openProduct(name, target);
+    if (action === 'switch') showProduct(name);
+    if (action === 'close') closeScreen();
+    if (action === 'clear-search') clearSearch();
 }
 
 // ======================================
-// BUILD PRODUCT OBJECTS
+// SPECIALITIES PAGE
 // ======================================
-function buildProductObjects(names) {
-    return names.map(name => ({
-        name,
-        img: `assets/${name}.jpeg`
-    }));
-}
+function showSpecialitiesPage() {
+    byId('pageTitle').textContent = 'Speciality';
 
-// ======================================
-// CATEGORIES VIEW
-// ======================================
-function showCategories() {
-    currentView = 'categories';
-    currentCategory = null;
-
-    document.getElementById('pageTitle').textContent = 'Speciality';
-    document.getElementById('backBtn').style.display = 'none';
-    document.getElementById('searchBox').style.display = 'none';
-
-    let html = '<div class="categories-grid">';
-    Object.keys(data).forEach(cat => {
-        html += `
-            <div class="category-card" onclick="showSpecialityViewer('${escapeHtml(cat)}')">
-                <div class="category-icon">
-                    <img src="assets/${escapeHtml(cat)}.jpeg" alt="${escapeHtml(cat)}" 
-                         onerror="this.style.display='none'; this.parentElement.innerHTML='${cat.substring(0, 2).toUpperCase()}';">
-                </div>
-                <h3>${escapeHtml(cat)}</h3>
-                <p>${data[cat].length} products</p>
-            </div>
-        `;
-    });
-    html += '</div>';
-
-    document.getElementById('main').innerHTML = html;
-}
-
-// ======================================
-// SPECIALITY VIEWER (Shows speciality image + product names)
-// ======================================
-function showSpecialityViewer(category) {
-    currentView = 'speciality-viewer';
-    currentCategory = category;
-    
-    // Hide catalog header
-    const catalogHeader = document.getElementById('catalogHeader');
-    const catalogContainer = document.getElementById('catalogContainer');
-    const body = document.body;
-    
-    if (catalogHeader) {
-        catalogHeader.classList.add('hidden');
-    }
-    if (catalogContainer) {
-        catalogContainer.classList.add('viewer-active');
-    }
-    if (body) {
-        body.classList.add('viewer-mode');
-    }
-    
-    allProducts = buildProductObjects(data[category]);
-    filteredProducts = [...allProducts];
-    
-    renderSpecialityViewer();
-}
-
-function renderSpecialityViewer() {
-    const specialityImage = `assets/${currentCategory}.jpeg`;
-    
-    const html = `
-        <div class="viewer-header">
-            <img class="logo" src="assets/bisani_pharmaceutics_logo_without_caption_black_bg.png" alt="Logo">
-            <div class="header-buttons">
-                <button onclick="goHome()">Home</button>
-                <button onclick="closeSpecialityViewer()">Close</button>
-            </div>
-        </div>
-        
-        <div class="viewer-wrapper">
-            <div class="viewer-card">
-                <img src="${escapeHtml(specialityImage)}" alt="${escapeHtml(currentCategory)}"
-                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%231e1e1e%22 width=%22400%22 height=%22300%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%237a8f6e%22 font-size=%2224%22%3E${escapeHtml(currentCategory)}%3C/text%3E%3C/svg%3E'">
-            </div>
-            
-            <div class="viewer-sidebar">
-                <ul class="viewer-product-list">
-                    ${filteredProducts.map((p, i) => `
-                        <li onclick="showProductViewer(${i})">
-                            ${escapeHtml(p.name)}
-                        </li>
-                    `).join('')}
-                </ul>
-            </div>
-        </div>
+    byId('main').innerHTML = `
+        <ul class="speciality-grid">
+            ${Object.keys(data).map(name => `
+                <li>
+                    <button type="button" class="card" data-action="speciality" data-name="${escapeHtml(name)}">
+                        ${imageTag(name, 'thumb', '')}
+                        <span class="card-name">${escapeHtml(name)}</span>
+                        <span class="card-count">${data[name].length} products</span>
+                    </button>
+                </li>
+            `).join('')}
+        </ul>
     `;
-
-    document.getElementById('main').innerHTML = html;
-}
-
-function closeSpecialityViewer() {
-    const catalogHeader = document.getElementById('catalogHeader');
-    const catalogContainer = document.getElementById('catalogContainer');
-    const body = document.body;
-    
-    if (catalogHeader) {
-        catalogHeader.classList.remove('hidden');
-    }
-    if (catalogContainer) {
-        catalogContainer.classList.remove('viewer-active');
-    }
-    if (body) {
-        body.classList.remove('viewer-mode');
-    }
-    
-    showCategories();
 }
 
 // ======================================
-// ALL PRODUCTS VIEW
+// ALL PRODUCTS PAGE AND SEARCH
 // ======================================
-function showAllProductsView() {
-    currentView = 'products';
-    currentCategory = 'All Products';
+function showAllProductsPage() {
+    byId('pageTitle').textContent = 'All Products';
+    byId('backBtn').hidden = false;
+    byId('searchBox').hidden = false;
 
-    // Get unique product names from all categories
-    const uniqueNames = [...new Set(Object.values(data).flat())].sort();
-    allProducts = buildProductObjects(uniqueNames);
-    filteredProducts = [...allProducts];
-
-    document.getElementById('pageTitle').textContent = 'All Products';
-    document.getElementById('backBtn').style.display = 'flex';
-    document.getElementById('searchBox').style.display = 'block';
-
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput) {
-        searchInput.value = '';
-    }
-
-    renderProducts();
+    allProducts = [...new Set(Object.values(data).flat())].sort();
+    handleSearch();
 }
 
-// ======================================
-// RENDER PRODUCTS (for All Products view)
-// ======================================
-function renderProducts() {
-    if (!filteredProducts.length) {
-        document.getElementById('main').innerHTML = `
+function handleSearch() {
+    const text = byId('searchInput').value.trim();
+    foundProducts = allProducts.filter(name => name.toLowerCase().includes(text.toLowerCase()));
+
+    const count = foundProducts.length;
+    byId('resultCount').textContent = `${count} ${count === 1 ? 'product' : 'products'}`;
+
+    if (!count) {
+        byId('main').innerHTML = `
             <div class="empty-state">
-                <h2>No products found</h2>
-                <p>Try adjusting your search</p>
+                <h2>No product called “${escapeHtml(text)}”</h2>
+                <p>Check the spelling, or type only the first few letters.</p>
+                <button type="button" class="button primary" data-action="clear-search">Show all products</button>
             </div>
         `;
         return;
     }
 
-    let html = '<div class="products-grid">';
-    filteredProducts.forEach((product, idx) => {
-        html += `
-            <div class="product-card" onclick="showProductViewer(${idx})">
-                <img src="${escapeHtml(product.img)}"
-                     alt="${escapeHtml(product.name)}"
-                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22250%22 height=%22200%22%3E%3Crect fill=%22%231e1e1e%22 width=%22250%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%237a8f6e%22 font-size=%2216%22%3ENo Image%3C/text%3E%3C/svg%3E'">
-                <h4>${escapeHtml(product.name)}</h4>
-            </div>
-        `;
-    });
-    html += '</div>';
+    byId('main').innerHTML = `
+        <ul class="product-grid">
+            ${foundProducts.map(name => `
+                <li>
+                    <button type="button" class="card" data-action="product" data-name="${escapeHtml(name)}">
+                        ${imageTag(name, 'thumb', '')}
+                        <span class="card-name">${escapeHtml(name)}</span>
+                    </button>
+                </li>
+            `).join('')}
+        </ul>
+    `;
+}
 
-    document.getElementById('main').innerHTML = html;
+function clearSearch() {
+    byId('searchInput').value = '';
+    handleSearch();
+    byId('searchInput').focus();
 }
 
 // ======================================
-// PRODUCT VIEWER (Shows individual product)
+// SCREENS THAT COVER THE PAGE
 // ======================================
-function showProductViewer(index) {
-    currentView = 'viewer';
-    currentProductIndex = index;
-    
-    // Hide catalog header
-    const catalogHeader = document.getElementById('catalogHeader');
-    const catalogContainer = document.getElementById('catalogContainer');
-    const body = document.body;
-    
-    if (catalogHeader) {
-        catalogHeader.classList.add('hidden');
-    }
-    if (catalogContainer) {
-        catalogContainer.classList.add('viewer-active');
-    }
-    if (body) {
-        body.classList.add('viewer-mode');
-    }
-    
-    renderViewer();
+function openScreen(id, opener) {
+    const below = openScreens.length ? byId(openScreens[openScreens.length - 1].id) : byId('page');
+    below.classList.add('covered');
+    document.body.classList.add('screen-open');
+    openScreens.push({ id, below, opener });
+    byId(id).hidden = false;
 }
 
-function jumpToProduct(index) {
-    currentProductIndex = index;
-    renderViewer();
+function closeScreen() {
+    const { id, below, opener } = openScreens.pop();
+    byId(id).hidden = true;
+    byId(id).innerHTML = '';
+    below.classList.remove('covered');
+    document.body.classList.toggle('screen-open', openScreens.length > 0);
+    opener.focus({ preventScroll: true });
 }
 
-function renderViewer() {
-    const product = filteredProducts[currentProductIndex];
-
-    const html = `
-        <div class="viewer-header">
-            <img class="logo" src="assets/bisani_pharmaceutics_logo_without_caption_black_bg.png" alt="Logo">
-            <div class="header-buttons">
-                <button onclick="goHome()">Home</button>
-                <button onclick="closeViewer()">Close</button>
+function screenHeader(title, subtitle) {
+    return `
+        <header class="screen-header">
+            <a class="button" href="index.html">${icon('home')}Home</a>
+            <img class="screen-logo" src="assets/bisani_pharmaceutics_logo_without_caption.png"
+                 alt="Bisani Pharmaceutics" width="831" height="283">
+            <div class="screen-title">
+                <h1 tabindex="-1">${escapeHtml(title)}</h1>
+                <p>${escapeHtml(subtitle)}</p>
             </div>
+            <button type="button" class="button primary" data-action="close">${icon('close')}Close</button>
+        </header>
+    `;
+}
+
+// ======================================
+// SPECIALITY SCREEN (illustration and product names)
+// ======================================
+function openSpeciality(name, opener) {
+    viewerContext = name;
+    viewerProducts = data[name];
+
+    byId('specialityScreen').innerHTML = `
+        ${screenHeader(name, `${viewerProducts.length} products`)}
+        <div class="speciality-body">
+            <div class="speciality-picture">${imageTag(name, 'full', '')}</div>
+            <ul class="name-list">
+                ${viewerProducts.map(product => `
+                    <li>
+                        <button type="button" data-action="product" data-name="${escapeHtml(product)}">${escapeHtml(product)}</button>
+                    </li>
+                `).join('')}
+            </ul>
         </div>
-        
-        <div class="viewer-wrapper">
-            <div class="viewer-card">
-                <img src="${escapeHtml(product.img)}" alt="${escapeHtml(product.name)}"
-                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%231e1e1e%22 width=%22400%22 height=%22300%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%237a8f6e%22 font-size=%2220%22%3ENo Image%3C/text%3E%3C/svg%3E'">
-            </div>
-            
-            <div class="viewer-sidebar">
-                <ul class="viewer-product-list">
-                    ${filteredProducts.map((p, i) => `
-                        <li class="${i === currentProductIndex ? 'active' : ''}" onclick="jumpToProduct(${i})">
-                            ${escapeHtml(p.name)}
+    `;
+    openScreen('specialityScreen', opener);
+    byId('specialityScreen').querySelector('h1').focus();
+}
+
+// ======================================
+// PRODUCT SCREEN
+// ======================================
+function openProduct(name, opener) {
+    if (showAllProducts) {
+        viewerContext = 'All Products';
+        viewerProducts = foundProducts;
+    }
+
+    byId('productScreen').innerHTML = `
+        ${screenHeader(name, viewerContext)}
+        <div class="product-body">
+            <div class="product-picture"></div>
+            <nav aria-label="Products">
+                <ul class="name-list">
+                    ${viewerProducts.map(product => `
+                        <li>
+                            <button type="button" data-action="switch" data-name="${escapeHtml(product)}">${escapeHtml(product)}</button>
                         </li>
                     `).join('')}
                 </ul>
-            </div>
+            </nav>
         </div>
     `;
+    openScreen('productScreen', opener);
+    showProduct(name);
+    byId('productScreen').querySelector('h1').focus();
+}
 
-    document.getElementById('main').innerHTML = html;
-    
-    // Scroll active item into view
-    setTimeout(() => {
-        const activeItem = document.querySelector('.viewer-product-list li.active');
-        if (activeItem) {
-            activeItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+function showProduct(name) {
+    const screen = byId('productScreen');
+    screen.querySelector('h1').textContent = name;
+
+    // A new element, so the previous product never shows under the new name
+    // while the next picture is loading.
+    screen.querySelector('.product-picture').innerHTML = imageTag(name, 'full', `${name} product page`);
+
+    screen.querySelectorAll('.name-list button').forEach(button => {
+        if (button.dataset.name === name) {
+            button.setAttribute('aria-current', 'true');
+            button.scrollIntoView({ block: 'nearest' });
+        } else {
+            button.removeAttribute('aria-current');
         }
-    }, 100);
+    });
 }
 
 // ======================================
-// NAVIGATION
+// PICTURES
 // ======================================
-function closeViewer() {
-    const catalogHeader = document.getElementById('catalogHeader');
-    const catalogContainer = document.getElementById('catalogContainer');
-    const body = document.body;
-    
-    if (catalogHeader) {
-        catalogHeader.classList.remove('hidden');
-    }
-    if (catalogContainer) {
-        catalogContainer.classList.remove('viewer-active');
-    }
-    if (body) {
-        body.classList.remove('viewer-mode');
-    }
-    
-    if (currentView === 'viewer' && currentCategory !== 'All Products') {
-        // Return to speciality viewer if we came from there
-        showSpecialityViewer(currentCategory);
-    } else if (currentCategory === 'All Products') {
-        showAllProductsView();
-    } else {
-        showCategories();
-    }
+function imageTag(name, size, alt) {
+    const image = images[name] && images[name][size];
+    if (!image) return missingPicture(name);
+
+    const lazy = size === 'thumb' ? 'loading="lazy"' : '';
+    return `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(alt)}" data-picture="${escapeHtml(name)}"
+                 width="${image.width}" height="${image.height}" decoding="async" ${lazy}>`;
 }
 
-function goBack() {
-    if (currentView === 'products') {
-        window.location.href = 'categories.html';
-    } else if (currentView === 'speciality-viewer') {
-        closeSpecialityViewer();
-    } else if (currentView === 'viewer') {
-        closeViewer();
-    }
+function missingPicture(name) {
+    return `<span class="missing-picture">Picture of ${escapeHtml(name)} not available</span>`;
 }
 
-function goHome() {
-    window.location.href = 'index.html';
+function handleImageError(event) {
+    const name = event.target.dataset && event.target.dataset.picture;
+    if (name) event.target.outerHTML = missingPicture(name);
+}
+
+function icon(name) {
+    const shapes = {
+        home: '<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+        close: '<path d="M5 5l14 14M19 5L5 19"/>'
+    };
+    return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${shapes[name]}</svg>`;
 }
 
 // ======================================
-// SEARCH
-// ======================================
-function handleSearch(e) {
-    const query = e.target.value.toLowerCase().trim();
-    
-    filteredProducts = allProducts.filter(product =>
-        product.name.toLowerCase().includes(query)
-    );
-    
-    renderProducts();
-}
-
-// ======================================
-// UTILITY FUNCTIONS
+// UTILITY
 // ======================================
 function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
-
-// ======================================
-// GLOBAL EXPORTS
-// ======================================
-window.showSpecialityViewer = showSpecialityViewer;
-window.showProductViewer = showProductViewer;
-window.jumpToProduct = jumpToProduct;
-window.closeViewer = closeViewer;
-window.closeSpecialityViewer = closeSpecialityViewer;
-window.goBack = goBack;
-window.goHome = goHome;
