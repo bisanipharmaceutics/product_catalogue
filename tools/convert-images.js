@@ -5,7 +5,8 @@
  *   NODE_PATH=/tmp/imgtools/node_modules node tools/convert-images.js
  *
  * To add or replace a picture: put "Product Name.jpeg" in assets/, run this,
- * then commit assets/web/ and images.js. Always start from the best original.
+ * then run "node tools/update-offline-list.js" and commit assets/web/, images.js
+ * and offline-files.js. Always start from the best original.
  */
 const fs = require('fs');
 const path = require('path');
@@ -34,6 +35,20 @@ const TRIM_EXCEPTIONS = {
 };
 
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+// Icons for the tablet's Home screen: the logo mark on white, with enough space
+// around it for Android to crop the corners.
+async function makeIcons() {
+    for (const size of [180, 192, 512]) {
+        const mark = await sharp(path.join(SRC, 'bisani_pharmaceutics_logo_only_B.png'))
+            .resize({ height: Math.round(size * 0.56) })
+            .toBuffer();
+        await sharp({ create: { width: size, height: size, channels: 3, background: '#ffffff' } })
+            .composite([{ input: mark }])
+            .png({ palette: true })
+            .toFile(path.join(OUT, `icon-${size}.png`));
+    }
+}
 
 async function main() {
     fs.rmSync(OUT, { recursive: true, force: true });
@@ -78,11 +93,13 @@ async function main() {
             return { src: file, width: info.width, height: info.height };
         };
 
-        images[name] = byHash[hash] = {
-            full: await save(isSpeciality ? 800 : area.width, ''),
-            thumb: await save(480, '-thumb')
-        };
+        // Speciality illustrations only appear on the small cards.
+        images[name] = byHash[hash] = isSpeciality
+            ? { thumb: await save(480, '-thumb') }
+            : { full: await save(area.width, ''), thumb: await save(480, '-thumb') };
     }
+
+    await makeIcons();
 
     const lines = Object.entries(images)
         .map(([name, value]) => `    ${JSON.stringify(name)}: ${JSON.stringify(value)}`);
