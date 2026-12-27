@@ -1,6 +1,26 @@
 /* ====================================== */
 /* COLOURS AND BASICS                     */
 /* ====================================== */
+/* Nunito, by the Nunito Project Authors, from github.com/google/fonts. Cut down to
+   Western European letters and the weights 400 to 800. Licence: assets/fonts/Nunito-OFL.txt */
+@font-face {
+    font-family: Nunito;
+    src: url("assets/fonts/nunito.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+}
+
+/* The device's own font, given Nunito's measurements, so nothing moves if it is
+   shown for a moment before Nunito has loaded. */
+@font-face {
+    font-family: "Nunito stand-in";
+    src: local("Arial"), local("Roboto"), local("Liberation Sans");
+    size-adjust: 101.5%;
+    ascent-override: 99.6%;
+    descent-override: 34.8%;
+    line-gap-override: 0%;
+}
+
 :root {
     --black: #000;
     --card: #1b1b1b;
@@ -36,7 +56,7 @@ html {
 body {
     background: var(--black);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-family: Nunito, "Nunito stand-in", sans-serif;
     font-size: 16px;
     line-height: 1.4;
     -webkit-text-size-adjust: 100%;
@@ -110,7 +130,7 @@ h1:focus {
     border-radius: 8px;
     background: none;
     color: var(--sage-light);
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
 }
@@ -162,7 +182,7 @@ h1:focus {
     flex: none;
     color: var(--sage);
     font-size: clamp(2.75rem, min(8vw, 14vh), 5rem);
-    font-weight: bold;
+    font-weight: 800;
     line-height: 1.2;
 }
 
@@ -399,7 +419,7 @@ h1:focus {
     background: var(--card);
     color: var(--text);
     font-size: 19px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
     text-align: center;
     text-decoration: none;
@@ -815,7 +835,7 @@ h1:focus {
 #listItems button[aria-current] {
     background: var(--sage);
     color: #000;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 #listItems button:focus-visible {
