@@ -6,39 +6,66 @@
 // x and y are how far the middle of the picture is from the middle of the screen.
 const zoom = { scale: 1, x: 0, y: 0, max: 4 };
 const picture = { width: 0, height: 0 };    // size on screen before zooming, 0 without a picture
-let room = {};                              // see measureRoom
+const screenSize = { width: 0, height: 0 };
 const fingers = new Map();                  // on the picture now, by pointer id
 let gesture = null;                         // what those fingers are doing
 let lastTap = null;
 let tapTimer = 0;
 let loadingTimer = 0;
 let hintTimer = 0;
+let hideTimer = 0;
+let hintShown = false;                      // only needed once
 
+const BUTTONS = '#productScreen button:is(.tool, .step)';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function startStage() {
     new ResizeObserver(resetZoom).observe(byId('stage'));
     startGestures(byId('stage'));
+
+    // Any sign of use starts the wait again. Reaching a hidden button brings all of them back.
+    const screen = byId('productScreen');
+    ['pointerdown', 'keydown', 'focusout'].forEach(type => screen.addEventListener(type, hideSoon, true));
+    screen.addEventListener('pointermove', event => {
+        if (event.pointerType === 'mouse') hideSoon();
+    });
+    screen.addEventListener('focusin', event => {
+        if (event.target.matches(BUTTONS)) showControls(true);
+    });
+    byId('productList').addEventListener('close', hideSoon);
 }
 
 // ---------- Hiding everything but the picture ----------
 const controlsHidden = () => byId('productScreen').classList.contains('bare');
 
 function showControls(show) {
+    hideSoon();
     if (show !== controlsHidden()) return;
-    glide(() => {
-        byId('productScreen').classList.toggle('bare', !show);
-        measureRoom();
-        if (zoom.scale > 1) placePicture();
-        else resetZoom();
-    });
+    byId('productScreen').classList.toggle('bare', !show);
     clearTimeout(hintTimer);
-    byId('hiddenHint').hidden = show;
+    byId('hiddenHint').hidden = show || hintShown;
     if (!show) {
+        hintShown = true;
         hintTimer = setTimeout(() => { byId('hiddenHint').hidden = true; }, 3000);
-        if (document.activeElement.closest('.control')) byId('stage').focus({ preventScroll: true });
     }
     describeStage();
+}
+
+// The buttons go away by themselves after three quiet seconds.
+function hideSoon() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+        if (route.screen !== 'product' || controlsHidden()) return;
+        if (mustStay()) hideSoon();
+        else showControls(false);
+    }, 3000);
+}
+
+function mustStay() {
+    return byId('productList').open
+        || !byId('pictureProblem').hidden
+        || fingers.size > 0
+        || Boolean(document.querySelector(BUTTONS + ':focus-visible'));
 }
 
 function describeStage() {
@@ -97,53 +124,40 @@ function showPicture(direction) {
     if (!full.complete) loadingTimer = setTimeout(() => { byId('loadingNote').hidden = false; }, 600);
 }
 
-// The part of the screen the buttons leave free, measured from its middle. Kept,
-// because measuring during every movement of a finger slows the picture down. It
-// only changes with the screen size, the hidden buttons and zooming.
-function measureRoom() {
-    const stage = byId('stage');
-    const box = byId('room');
-    room = {
-        width: box.offsetWidth,
-        height: box.offsetHeight,
-        x: box.offsetLeft + box.offsetWidth / 2 - stage.clientWidth / 2,
-        y: box.offsetTop + box.offsetHeight / 2 - stage.clientHeight / 2
-    };
-}
-
 function markZoomed(zoomed) {
     const screen = byId('productScreen');
     if (zoomed === screen.classList.contains('zoomed')) return;
     screen.classList.toggle('zoomed', zoomed);
     byId('enlargeButton').setAttribute('aria-label', zoomed ? 'Show the whole picture' : 'Enlarge');
     byId('enlargeButton').querySelector('use').setAttribute('href', zoomed ? '#i-fit' : '#i-enlarge');
-    measureRoom();
 }
 
 // Back to the whole picture, as large as the screen allows.
 function resetZoom() {
     if (route.screen !== 'product') return;
-    markZoomed(false);
-    measureRoom();
+    // Measured only here, which also runs when the screen changes size. Measuring
+    // during every movement of a finger slows the picture down.
+    screenSize.width = byId('stage').clientWidth;
+    screenSize.height = byId('stage').clientHeight;
     const { full } = pictureOf(findProduct(route.product)) || { full: { width: 0, height: 0 } };
-    const fit = full.width ? Math.min(room.width / full.width, room.height / full.height) : 1;
+    const fit = full.width ? Math.min(screenSize.width / full.width, screenSize.height / full.height) : 1;
     picture.width = full.width * fit;
     picture.height = full.height * fit;
     byId('sheet').style.width = `${picture.width}px`;
     byId('sheet').style.height = `${picture.height}px`;
-    Object.assign(zoom, { scale: 1, x: room.x, y: room.y, max: Math.min(8, Math.max(4, 2 / fit)) });
+    Object.assign(zoom, { scale: 1, x: 0, y: 0, max: Math.min(8, Math.max(4, 2 / fit)) });
     placePicture();
 }
 
 function placePicture(swipe = 0) {
     markZoomed(zoom.scale > 1);
-    // A larger picture always covers the room, a smaller one always stays inside it.
-    const keepInside = (value, middle, size, space) => {
+    // A larger picture always covers the screen, a smaller one always stays inside it.
+    const keepInside = (value, size, space) => {
         const reach = Math.abs(size * zoom.scale - space) / 2;
-        return Math.max(middle - reach, Math.min(middle + reach, value));
+        return Math.max(-reach, Math.min(reach, value));
     };
-    zoom.x = keepInside(zoom.x, room.x, picture.width, room.width);
-    zoom.y = keepInside(zoom.y, room.y, picture.height, room.height);
+    zoom.x = keepInside(zoom.x, picture.width, screenSize.width);
+    zoom.y = keepInside(zoom.y, picture.height, screenSize.height);
     byId('sheet').style.transform =
         `translate(-50%, -50%) translate(${zoom.x + swipe}px, ${zoom.y}px) scale(${zoom.scale})`;
 }
@@ -159,9 +173,8 @@ function glide(change) {
     stopMotion();
     change();
     if (reducedMotion.matches || !before.width || !picture.width) return;
-    const stage = byId('stage');
-    const x = before.left + before.width / 2 - stage.clientWidth / 2;
-    const y = before.top + before.height / 2 - stage.clientHeight / 2;
+    const x = before.left + before.width / 2 - screenSize.width / 2;
+    const y = before.top + before.height / 2 - screenSize.height / 2;
     sheet.animate([
         { transform: `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${before.width / picture.width})` },
         { transform: sheet.style.transform }
@@ -201,17 +214,17 @@ function toggleZoom() {
 function zoomToFirstPage() {
     if (!picture.width) return;
     const { splitAt = 0.5 } = findProduct(route.product);
-    zoomTo(Math.max(1.5, byId('stage').clientWidth / (picture.width * splitAt)));
-    zoom.y = room.y + Math.max(0, (picture.height * zoom.scale - room.height) / 2);
+    zoomTo(Math.max(1.5, screenSize.width / (picture.width * splitAt)));
+    zoom.y = Math.max(0, (picture.height * zoom.scale - screenSize.height) / 2);
     showPage(0, splitAt);
 }
 
 // Slides sideways until the page between "from" and "to" (0 to 1) fills the view.
 function showPage(from, to) {
     const width = picture.width * zoom.scale;
-    const atLeftEdge = room.x - room.width / 2 - (from - 0.5) * width;
-    const atRightEdge = room.x + room.width / 2 - (to - 0.5) * width;
-    zoom.x = (to - from) * width < room.width
+    const atLeftEdge = -screenSize.width / 2 - (from - 0.5) * width;
+    const atRightEdge = screenSize.width / 2 - (to - 0.5) * width;
+    zoom.x = (to - from) * width < screenSize.width
         ? (atLeftEdge + atRightEdge) / 2
         : Math.max(atRightEdge, Math.min(atLeftEdge, zoom.x));
     placePicture();
@@ -305,7 +318,7 @@ function startGestures(stage) {
         }
         if (type === 'swipe') {
             const dx = event.clientX - startX;
-            const far = Math.abs(dx) > Math.min(110, stage.clientWidth * 0.18);
+            const far = Math.abs(dx) > Math.min(110, screenSize.width * 0.18);
             const quick = Math.abs(dx) > 36 && Math.abs(dx) / (event.timeStamp - time) > 0.4;
             const changed = event.type === 'pointerup' && (far || quick) && step(dx < 0 ? 1 : -1);
             if (!changed) glide(placePicture);

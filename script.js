@@ -256,8 +256,6 @@ function handleKey(event) {
             if (event.target === byId('searchInput')) handleSearch();
         } else if (route.screen === 'product' && zoom.scale > 1) {
             glide(resetZoom);
-        } else if (route.screen === 'product' && controlsHidden()) {
-            showControls(true);
         } else if (route.screen !== 'home') {
             goBack();
         }
@@ -266,7 +264,8 @@ function handleKey(event) {
     if (route.screen !== 'product' || typing) return;
 
     if (event.key === 'Tab') return showControls(true);
-    if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('button')) {
+    // Never presses a button that cannot be seen: it shows them instead.
+    if ((event.key === 'Enter' || event.key === ' ') && (controlsHidden() || !event.target.closest('button'))) {
         event.preventDefault();
         if (!event.repeat) showControls(controlsHidden());
         return;

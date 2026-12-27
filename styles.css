@@ -531,9 +531,8 @@ h1:focus {
 /* ====================================== */
 /* ONE PRODUCT                            */
 /* ====================================== */
-/* The stage covers the whole screen. .room is the part of it the buttons leave
-   free: script.js fits the picture into it. Beside the picture there is space for
-   the arrows on wide screens, and below it on squarer and upright ones. */
+/* The picture has the whole screen. The name and buttons lie over it on dark
+   backings, and fade away after a few seconds (see viewer.js). */
 #productScreen {
     position: fixed;
     inset: 0;
@@ -558,28 +557,20 @@ h1:focus {
     cursor: grab;
 }
 
-.room {
-    position: absolute;
-    inset: 56px 0 56px;
-    pointer-events: none;
-}
-
-.zoomed .room {
-    inset: 56px 0 0;        /* the arrows are away while enlarged */
-}
-
-.bare .room {
-    inset: 0;
-}
-
 .control {
     z-index: 1;
-    transition: opacity 200ms, visibility 200ms;
+    transition: opacity 300ms;
 }
 
+/* Not "visibility: hidden": screen readers can then still find the buttons, and
+   reaching one brings them all back. A finger goes through to the picture at once. */
 .bare .control {
-    visibility: hidden;
     opacity: 0;
+}
+
+.bare .control,
+.bare .control * {
+    pointer-events: none;
 }
 
 .product-bar {
@@ -588,25 +579,35 @@ h1:focus {
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 56px;
-    padding: 0 8px;
+    padding: 8px;
     pointer-events: none;   /* a tap between the buttons counts as a tap on the picture */
 }
 
-.zoomed .product-bar {
-    background: var(--black);
+/* Dark enough for white text on a white picture, and light enough to keep its shape
+   where it crosses the black beside the picture. */
+.product-bar h1,
+.tool,
+.step {
+    background: rgb(44 50 41 / 0.84);
+    color: #fff;
 }
 
 .product-bar h1 {
-    flex: 1;
     min-width: 0;
-    padding-left: 56px;     /* balances the second button, so the name is centred */
+    margin: 0 auto;
+    padding: 0 20px;
+    border-radius: 24px;
     overflow: hidden;
     font-size: 22px;
-    line-height: 1.2;
-    text-align: center;
+    font-weight: 700;
+    line-height: 48px;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* As wide as the second button on the right, so the name is centred. */
+.product-bar .tool:first-child {
+    margin-right: 56px;
 }
 
 .tool,
@@ -618,8 +619,6 @@ h1:focus {
     height: 48px;
     border: none;
     border-radius: 24px;
-    background: none;
-    color: var(--sage-light);
     pointer-events: auto;
 }
 
@@ -628,15 +627,26 @@ h1:focus {
     height: 26px;
 }
 
-.tool:active,
-.step:active {
-    background: var(--card-pressed);
+.tool:focus-visible,
+.step:focus-visible {
+    outline-offset: -3px;   /* on the dark backing, where it can be seen */
 }
 
+.tool:active,
+.step:active {
+    background: #3d4639;
+}
+
+.list-header .tool {
+    background: none;
+    color: var(--sage-light);
+}
+
+/* Below the picture on upright and squarer screens, beside it on wide ones. */
 .step {
     position: absolute;
-    bottom: 4px;
-    width: 96px;
+    bottom: 8px;
+    width: 72px;
 }
 
 .step.previous {
@@ -658,34 +668,11 @@ h1:focus {
 }
 
 @media (min-aspect-ratio: 29 / 20) {
-    .room {
-        inset: 56px 56px 8px;
-    }
-
     .step {
-        top: calc(50% - 72px);
+        top: calc(50% - 48px);
         bottom: auto;
         width: 48px;
-        height: 192px;
-    }
-
-    .step.previous {
-        left: 4px;
-    }
-
-    .step.next {
-        right: 4px;
-    }
-}
-
-/* Between the two: the arrows need only a thin row, and the picture gets the rest */
-@media (min-aspect-ratio: 1 / 1) and (max-aspect-ratio: 29 / 20) {
-    .room {
-        inset-block-end: 48px;
-    }
-
-    .step {
-        bottom: 0;
+        height: 96px;
     }
 }
 
@@ -700,12 +687,6 @@ h1:focus {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    border-radius: 6px;
-}
-
-.bare .crop,
-.zoomed .crop {
-    border-radius: 0;
 }
 
 .crop img {
@@ -882,7 +863,8 @@ h1:focus {
 
 @media (max-width: 760px) {
     .product-bar h1 {
-        font-size: 18px;
+        padding: 0 12px;
+        font-size: 17px;
     }
 
     html {
@@ -967,10 +949,6 @@ h1:focus {
     .home-actions .button {
         min-height: 52px;
         min-width: 220px;
-    }
-
-    .room {
-        inset-block-end: 4px;
     }
 }
 
