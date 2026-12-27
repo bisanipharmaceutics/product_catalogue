@@ -13,6 +13,7 @@ const VERSION = shortHash(JSON.stringify([offlineFiles, images, products, specia
 const CACHE = PREFIX + VERSION;
 const FILES = [...Object.keys(offlineFiles), 'products.js'];
 const BASE = new URL('./', self.location).href;
+const OUTDATED = 'x-catalogue-outdated';
 
 self.addEventListener('install', event => {
     event.waitUntil(saveEverything().then(failed => {
@@ -34,6 +35,8 @@ self.addEventListener('fetch', event => {
     if (event.request.method !== 'GET' || !event.request.url.startsWith(BASE)) return;
     const file = new URL(event.request.url).pathname.slice(new URL(BASE).pathname.length) || 'index.html';
     if (!FILES.includes(file)) return;
+
+    if (event.request.mode === 'navigate') event.waitUntil(replaceOutdated());
 
     event.respondWith((async () => {
         const cache = await caches.open(CACHE);
@@ -95,18 +98,44 @@ async function saveFile(file, cache, older) {
     // The fingerprint in the address avoids an outdated copy held between the
     // website and the tablet.
     let response;
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    let current = false;
+    for (let attempt = 1; attempt <= 3 && !current; attempt++) {
         try {
             response = await fetch(`${address}?v=${offlineFiles[file] || VERSION}${attempt > 1 ? '-' + attempt : ''}`, { cache: 'no-store' });
-            if (response.ok && await isCurrent(file, response)) break;
+            current = response.ok && await isCurrent(file, response);
         } catch (error) {
             response = undefined;
         }
     }
     if (!response || !response.ok) throw new Error(`${file} not downloaded`);
     // An outdated product list must never be saved under the new version.
-    if (file === 'products.js' && !await isCurrent(file, response)) throw new Error('product list outdated');
-    await cache.put(address, response);
+    if (file === 'products.js' && !current) throw new Error('product list outdated');
+    // Other files are kept even if they do not match the list: it may simply not have
+    // been updated. But just after publishing, the website can still hand out an old
+    // file, so these are marked and tried again at the next opening.
+    await cache.put(address, current ? response : markOutdated(response));
+}
+
+function markOutdated(response) {
+    const headers = new Headers(response.headers);
+    headers.set(OUTDATED, 'yes');
+    return new Response(response.body, { headers });
+}
+
+// Runs at each opening, and only downloads something if a file was marked.
+async function replaceOutdated() {
+    const cache = await caches.open(CACHE);
+    for (const request of await cache.keys()) {
+        const saved = await cache.match(request);
+        if (!saved || !saved.headers.has(OUTDATED)) continue;
+        const file = request.url.slice(BASE.length);
+        try {
+            const response = await fetch(`${request.url}?v=${offlineFiles[file]}`, { cache: 'no-store' });
+            if (response.ok && await isCurrent(file, response)) await cache.put(request, response);
+        } catch (error) {
+            return;     // no connection: the saved file stays in use
+        }
+    }
 }
 
 async function isCurrent(file, response) {

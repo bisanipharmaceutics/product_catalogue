@@ -12,17 +12,22 @@ const offline = {
 
 const pageOpenedAt = Date.now();
 let pageTouched = false;
-let reloadWanted = false;
+let reloadWanted = false;       // a newer version is in use, but this page is still the old one
+let updateAsked = false;        // "Update now" was pressed
 let lastCheck = Date.now();
 
 function startOffline() {
     showOfflineStatus();
-    if (!('serviceWorker' in navigator) || !window.caches) return setOffline({ state: 'unsupported' });
+    if (!canSaveOffline()) return setOffline({ state: 'unsupported' });
 
-    const hadController = Boolean(navigator.serviceWorker.controller);
+    let hasVersion = Boolean(navigator.serviceWorker.controller);
     navigator.serviceWorker.addEventListener('message', event => receiveMessage(event.data));
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController) return;     // first visit: this page is already the newest
+        if (!hasVersion) {
+            // First visit: this page is already the newest. Only later changes count.
+            hasVersion = true;
+            return;
+        }
         reloadWanted = true;
         showOfflineStatus();
         updateIfQuiet();
@@ -43,6 +48,16 @@ function startOffline() {
     registerOffline();
 }
 
+// A browser that blocks storage gives an error for merely looking. The catalogue
+// itself must still open.
+function canSaveOffline() {
+    try {
+        return Boolean(navigator.serviceWorker && window.caches);
+    } catch (error) {
+        return false;
+    }
+}
+
 async function registerOffline() {
     try {
         const registration = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
@@ -59,10 +74,12 @@ async function registerOffline() {
 function follow(worker) {
     if (!worker || worker.followed) return;
     worker.followed = true;
+    let isSaved = false;
 
     const react = () => {
         const isUpdate = Boolean(offline.registration.active) && offline.registration.active !== worker;
         if (worker.state === 'installing') setOffline(isUpdate ? { update: 'saving' } : { state: 'saving' });
+        if (worker.state === 'installed' || worker.state === 'activated') isSaved = true;
         if (worker.state === 'installed' && isUpdate) {
             setOffline({ update: 'waiting' });
             updateIfQuiet();
@@ -71,7 +88,8 @@ function follow(worker) {
             setOffline({ update: '' });
             worker.postMessage({ type: 'status' });
         }
-        if (worker.state === 'redundant' && offline.update !== 'waiting') {
+        // A saved version also ends here, when a newer one replaces it. That is no failure.
+        if (worker.state === 'redundant' && !isSaved) {
             setOffline(offline.registration.active ? { update: 'failed' } : { state: 'failed' });
         }
     };
@@ -89,7 +107,7 @@ function receiveMessage(message) {
             setOffline({ state: 'ready' });
             // An installed app may ask for storage the browser will not clear.
             if (matchMedia('(display-mode: standalone)').matches && navigator.storage && navigator.storage.persist) {
-                navigator.storage.persist();
+                navigator.storage.persist().catch(() => {});
             }
         } else if (offline.state === 'checking') {
             // Some saved files were cleared by the browser: fetch only those.
@@ -131,7 +149,7 @@ async function checkForUpdate() {
 // just after opening. Reloading keeps the screen, search and position.
 function updateIfQuiet() {
     const justOpened = !pageTouched && Date.now() - pageOpenedAt < 10000;
-    if (document.hidden || justOpened || isIdleHome()) applyUpdate();
+    if (updateAsked || document.hidden || justOpened || isIdleHome()) applyUpdate();
 }
 
 function applyUpdate() {
@@ -143,8 +161,7 @@ function applyUpdate() {
 }
 
 function applyUpdateNow() {
-    pageTouched = false;    // the user asked for it, so do not wait for a quiet moment
-    if (!reloadWanted) navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload());
+    updateAsked = true;
     applyUpdate();
 }
 
