@@ -14,17 +14,20 @@
  *   name          Name shown on screen.
  *   composition   Ingredients and strengths, copied exactly as printed on the artwork.
  *   form          Tablets, syrup and so on, also exactly as printed.
+ *                 Both are only used by search. The site never shows them, because
+ *                 they are already in the picture.
  *   picture       Name of the picture in the assets folder, without ".jpeg".
  *                 New or changed pictures need tools/convert-images.js first.
  *   aliases       Other spellings people may type in search. Never shown on screen.
  *   specialities  Where the product is listed. Must match a name in "specialities" below.
- *   splitAt       For upright screens: where the picture can be cut into a left and a
- *                 right page (0.5 is the middle). Leave this line out if a heading or
- *                 banner runs across the middle.
+ *   splitAt       Where the left page ends and the right page begins (0.5 is the
+ *                 middle). Double tap then enlarges one page. Leave this line out if
+ *                 a heading or banner runs across the middle.
  *   variants      Used when one picture shows several products or forms. Each has its
- *                 own name, composition and form. Leave a name out when only the
- *                 form differs.
- *   notListedFor  (inside a variant) specialities whose cards leave this variant out.
+ *                 own name, composition and form, all only used by search. Leave a
+ *                 name out when only the form differs.
+ *   notListedFor  (inside a variant) specialities this variant is not meant for.
+ *                 A record only: the site does not use it.
  *
  * ANY LINE MAY BE EMPTY ("") OR LEFT OUT. The site then simply does not show it.
  * If something is not printed or not clear, leave it empty. Do not guess.

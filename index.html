@@ -5,129 +5,113 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Keeps this site out of search engines. Do not add a robots.txt that blocks crawling: crawlers must be able to read this tag. -->
     <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Bisani Pharmaceutics - Hope for a Faster Cure</title>
-    <link rel="icon" type="image/png" href="assets/bisani_pharmaceutics_logo_only_B.png">
+    <link rel="icon" type="image/png" href="assets/web/icon-192.png">
     <link rel="apple-touch-icon" href="assets/web/icon-180.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <svg hidden>
-        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <svg class="definitions" width="0" height="0" aria-hidden="true">
+        <!-- Brightens the logo's dark greens for the black background. Black stays black. -->
+        <filter id="lift" color-interpolation-filters="sRGB">
+            <feComponentTransfer>
+                <feFuncR type="gamma" exponent="0.6"/><feFuncG type="gamma" exponent="0.6"/><feFuncB type="gamma" exponent="0.6"/>
+            </feComponentTransfer>
+        </filter>
+        <path id="beat-left" d="M0 100H80L95 70L105 100L115 90L125 110L135 100H180L195 50L210 150L225 100H400"/>
+        <path id="beat-right" d="M0 100H175L190 50L205 150L220 100H265L275 90L285 110L295 100L305 70L320 100H400"/>
         <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8L21 21"/></symbol>
         <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
         <symbol id="i-previous" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></symbol>
         <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></symbol>
         <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
         <symbol id="i-enlarge" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8L21 21M10.5 7.5v6M7.5 10.5h6"/></symbol>
         <symbol id="i-fit" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8L21 21M7.5 10.5h6"/></symbol>
-        <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
-        <symbol id="i-exit-full" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
-        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     </svg>
 
     <p id="announcer" class="visually-hidden" role="status"></p>
 
     <!-- FIRST PAGE -->
     <main class="home" id="homeScreen">
-        <img src="assets/bisani_pharmaceutics_logo_without_caption.png"
+        <img src="assets/bisani_pharmaceutics_logo_without_caption_black_bg.png" style="filter: url(#lift)"
              alt="Bisani Pharmaceutics" class="home-logo" width="831" height="283">
-        <h1>Hope for a Faster Cure</h1>
+        <div class="home-heading">
+            <div class="heartbeat" aria-hidden="true">
+                <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><use href="#beat-left"/></svg>
+                <div class="pulse"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><use href="#beat-left"/></svg></div>
+            </div>
+            <h1>Hope for a<br>Faster Cure</h1>
+            <div class="heartbeat second" aria-hidden="true">
+                <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><use href="#beat-right"/></svg>
+                <div class="pulse"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><use href="#beat-right"/></svg></div>
+            </div>
+        </div>
         <div class="home-actions">
-            <a href="#/specialities" class="button primary">Specialities</a>
+            <a href="#/specialities" class="button primary">Speciality</a>
             <a href="#/all" class="button">All Products</a>
         </div>
-        <form class="home-search" id="homeSearch" role="search">
-            <input type="search" id="homeSearchInput" placeholder="Product or ingredient" aria-label="Search by product or ingredient"
-                   autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-            <button class="button">Search</button>
-        </form>
         <div class="offline-status" data-offline-status>
-            <p><strong data-offline-text></strong> <span data-offline-version></span></p>
-            <p data-offline-update></p>
+            <p data-offline-text></p>
             <button type="button" class="button" data-action="retry-offline" hidden>Try again</button>
-            <button type="button" class="button" data-action="apply-update" hidden>Show the new version</button>
+            <button type="button" class="button" data-action="apply-update" hidden>Update now</button>
         </div>
     </main>
 
     <!-- SPECIALITIES AND PRODUCT CARDS -->
     <div id="listScreen" hidden>
         <header class="page-header">
-            <div class="page-actions">
-                <button type="button" class="button" data-action="back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
-                <a href="#/" class="button" id="homeLink"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+            <div class="page-start">
+                <button type="button" class="button primary" data-action="back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
+                <a href="#/" class="page-logo" aria-label="Bisani Pharmaceutics, first page">
+                    <img src="assets/bisani_pharmaceutics_logo_without_caption_black_bg.png" style="filter: url(#lift)" alt="" width="831" height="283">
+                </a>
             </div>
-            <img src="assets/bisani_pharmaceutics_logo_without_caption.png"
-                 alt="Bisani Pharmaceutics" class="page-logo" width="831" height="283">
-            <div class="page-title">
-                <h1 id="pageTitle" tabindex="-1"></h1>
-                <p id="resultCount" role="status"></p>
-            </div>
+            <h1 id="pageTitle" tabindex="-1"></h1>
             <div class="search-box" role="search">
-                <input type="search" id="searchInput" placeholder="Product or ingredient" aria-label="Search by product or ingredient"
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input type="search" id="searchInput" placeholder="Search products" aria-label="Search products"
                        autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
                 <button type="button" id="clearSearch" data-action="clear-search" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
             </div>
-            <button type="button" class="button" data-action="full-screen" data-only-when-full hidden><svg class="icon" aria-hidden="true"><use href="#i-exit-full"/></svg>Exit full screen</button>
         </header>
+        <p id="resultCount" class="visually-hidden" role="status"></p>
+        <div class="offline-status" data-offline-status data-only-when-needed>
+            <p data-offline-text></p>
+            <button type="button" class="button" data-action="retry-offline" hidden>Try again</button>
+            <button type="button" class="button" data-action="apply-update" hidden>Update now</button>
+        </div>
         <main id="main"></main>
-        <footer class="page-footer">
-            <div class="offline-status" data-offline-status>
-                <p><strong data-offline-text></strong> <span data-offline-version></span></p>
-                <p data-offline-update></p>
-                <button type="button" class="button" data-action="retry-offline" hidden>Try again</button>
-                <button type="button" class="button" data-action="apply-update" hidden>Show the new version</button>
-            </div>
-        </footer>
     </div>
 
     <!-- ONE PRODUCT, FOR SHOWING TO THE DOCTOR -->
     <main id="productScreen" hidden>
-        <header class="product-header">
-            <button type="button" class="tool" data-action="back"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Close</button>
-            <div class="product-title">
-                <h1 id="productName" tabindex="-1"></h1>
-                <p id="productPosition"></p>
-            </div>
-            <div class="facts" id="productFacts"></div>
-            <div class="tools">
-                <button type="button" class="tool" data-action="open-list" aria-haspopup="dialog" aria-label="Product list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>List</button>
-                <button type="button" class="tool" id="enlargeButton" data-action="enlarge"><svg class="icon" aria-hidden="true"><use href="#i-enlarge"/></svg><span>Enlarge</span></button>
-                <button type="button" class="tool" id="fullScreenButton" data-action="full-screen" hidden><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg><span>Full screen</span></button>
-            </div>
-        </header>
-        <div class="halves" id="halves" role="group" aria-label="Part of the picture" hidden>
-            <button type="button" data-action="half" data-half="whole">Whole picture</button>
-            <button type="button" data-action="half" data-half="left">Left page</button>
-            <button type="button" data-action="half" data-half="right">Right page</button>
+        <div class="product-bar control">
+            <button type="button" class="tool" data-action="back" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <h1 id="productName" tabindex="-1"></h1>
+            <button type="button" class="tool" data-action="open-list" aria-haspopup="dialog" aria-label="Product list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+            <button type="button" class="tool" id="enlargeButton" data-action="enlarge"><svg class="icon" aria-hidden="true"><use href="#i-enlarge"/></svg></button>
         </div>
-        <button type="button" class="step previous" id="previousButton" data-action="previous"><svg class="icon" aria-hidden="true"><use href="#i-previous"/></svg><span></span></button>
-        <div class="stage" id="stage">
-            <div class="sheet" id="sheet"></div>
-            <p class="picture-note" id="loadingNote" hidden>Loading the picture</p>
-            <div class="picture-note" id="pictureProblem" role="alert" hidden>
-                <p></p>
-                <button type="button" class="button" data-action="retry-picture">Try again</button>
-            </div>
-            <div class="zoom-buttons" id="zoomButtons" hidden>
-                <button type="button" class="button" data-action="zoom-out" aria-label="Make smaller"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
-                <button type="button" class="button" data-action="zoom-in" aria-label="Make larger"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
-            </div>
+        <button type="button" class="step previous control" id="previousButton" data-action="previous"><svg class="icon" aria-hidden="true"><use href="#i-previous"/></svg></button>
+        <div class="stage" id="stage" role="button" tabindex="0"><div class="sheet" id="sheet"></div></div>
+        <div class="room" id="room"></div>
+        <button type="button" class="step next control" id="nextButton" data-action="next"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <p class="picture-note" id="loadingNote" hidden>Loading the picture</p>
+        <p class="picture-note" id="hiddenHint" aria-hidden="true" hidden>Tap to show the buttons</p>
+        <div class="picture-note" id="pictureProblem" role="alert" hidden>
+            <p></p>
+            <button type="button" class="button" data-action="retry-picture">Try again</button>
         </div>
-        <button type="button" class="step next" id="nextButton" data-action="next"><span></span><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
     </main>
 
     <dialog id="productList" aria-labelledby="listTitle">
         <div class="list-header">
             <h2 id="listTitle"></h2>
-            <button type="button" class="tool" data-action="close-list"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Close</button>
-            <div class="search-box" role="search">
-                <input type="search" id="listSearchInput" placeholder="Search all products" aria-label="Search all products by name or ingredient"
-                       autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-                <button type="button" id="clearListSearch" data-action="clear-list-search" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-            </div>
+            <button type="button" class="tool" data-action="close-list" aria-label="Close the list"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
         <ul id="listItems"></ul>
     </dialog>

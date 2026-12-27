@@ -20,8 +20,7 @@ const LIST = path.join(ROOT, 'offline-files.js');
 const files = [
     'index.html', 'categories.html', 'styles.css', 'script.js', 'offline.js', 'images.js',
     'manifest.webmanifest',
-    'assets/bisani_pharmaceutics_logo_only_B.png',
-    'assets/bisani_pharmaceutics_logo_without_caption.png',
+    'assets/bisani_pharmaceutics_logo_without_caption_black_bg.png',
     ...fs.readdirSync(path.join(ROOT, 'assets/web')).sort().map(name => `assets/web/${name}`)
 ];
 

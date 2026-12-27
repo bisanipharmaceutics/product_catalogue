@@ -6,7 +6,6 @@ const offline = {
     state: 'checking',      // checking, saving, ready, failed, unsupported
     saved: 0,
     total: 0,
-    version: '',
     update: '',             // '', saving, failed, waiting: a newer version beside the saved one
     registration: null
 };
@@ -25,6 +24,7 @@ function startOffline() {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController) return;     // first visit: this page is already the newest
         reloadWanted = true;
+        showOfflineStatus();
         updateIfQuiet();
     });
 
@@ -86,14 +86,14 @@ function receiveMessage(message) {
     }
     if (message.type === 'status') {
         if (message.ready) {
-            setOffline({ state: 'ready', version: message.version });
+            setOffline({ state: 'ready' });
             // An installed app may ask for storage the browser will not clear.
             if (matchMedia('(display-mode: standalone)').matches && navigator.storage && navigator.storage.persist) {
                 navigator.storage.persist();
             }
         } else if (offline.state === 'checking') {
             // Some saved files were cleared by the browser: fetch only those.
-            setOffline({ state: 'saving', version: message.version });
+            setOffline({ state: 'saving' });
             offline.registration.active.postMessage({ type: 'repair' });
         } else {
             setOffline({ state: 'failed' });
@@ -157,28 +157,29 @@ function setOffline(changes) {
 }
 
 function showOfflineStatus() {
+    const { state, update } = offline;
     const progress = offline.total ? `: ${offline.saved} of ${offline.total}` : '';
-    const main = {
+    const updateReady = update === 'waiting' || reloadWanted;
+    const failed = state === 'failed' || update === 'failed';
+    const date = typeof catalogueDate === 'string' && catalogueDate ? `, product list of ${catalogueDate}` : '';
+
+    let text = {
         checking: 'Checking the offline copy',
         saving: `Saving for offline use${progress}`,
-        ready: 'Ready offline: everything is saved',
-        failed: 'Not ready offline. Some files did not download. Check the connection.',
-        unsupported: 'This browser cannot save the catalogue. It needs a connection.'
-    }[offline.state];
-    const update = {
-        saving: `Getting a newer version${progress}`,
-        failed: 'A newer version did not download. This one still works.',
-        waiting: 'A newer version is ready.'
-    }[offline.update] || '';
-    const date = typeof catalogueDate === 'string' && catalogueDate ? `Product list of ${catalogueDate}` : '';
-    const version = offline.version ? `version ${offline.version}` : '';
+        ready: `Ready offline${date}`,
+        failed: 'Not ready offline. Check the connection.',
+        unsupported: 'This browser needs an internet connection'
+    }[state];
+    if (state === 'ready' && update === 'saving') text = `Getting a newer version${progress}`;
+    if (state === 'ready' && update === 'failed') text = 'The newer version did not download. This one still works.';
+    if (state !== 'failed' && updateReady) text = 'A newer version is ready';
 
     document.querySelectorAll('[data-offline-status]').forEach(place => {
-        place.dataset.state = offline.state;
-        place.querySelector('[data-offline-text]').textContent = main;
-        place.querySelector('[data-offline-update]').textContent = update;
-        place.querySelector('[data-offline-version]').textContent = [date, version].filter(Boolean).join(', ');
-        place.querySelector('[data-action="retry-offline"]').hidden = offline.state !== 'failed' && offline.update !== 'failed';
-        place.querySelector('[data-action="apply-update"]').hidden = offline.update !== 'waiting' && !reloadWanted;
+        // Beside the products, only what the employee can act on.
+        place.hidden = 'onlyWhenNeeded' in place.dataset && !failed && !updateReady;
+        place.toggleAttribute('data-problem', failed || state === 'unsupported');
+        place.querySelector('[data-offline-text]').textContent = text;
+        place.querySelector('[data-action="retry-offline"]').hidden = !failed;
+        place.querySelector('[data-action="apply-update"]').hidden = !updateReady;
     });
 }
