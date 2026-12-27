@@ -14,7 +14,7 @@ const data = {
         "Inflecheck SP", "Inflecheck T", "Leehope 500", "Levohope M",
         "Mefebis DS", "Nutrihope", "Nutrihope Gold", "Pericalm",
         "Picosulf Syrup", "Pirobis", "Rabihope 20", "Rabihope DSR",
-        "Rabihope L", "Relaxfull", "Telmihope 40", "Telmihope AM",
+        "Rabihope L", "Telmihope 40", "Telmihope AM",
         "Telmihope H", "Vertihope"
     ],
 
@@ -24,7 +24,7 @@ const data = {
         "Inflecheck SP", "Inflecheck T", "Leehope 500", "Levohope M",
         "Mefebis DS", "Nutrihope", "Nutrihope Gold", "Pericalm",
         "Picosulf Syrup", "Pirobis", "Rabihope 20", "Rabihope DSR",
-        "Rabihope L", "Relaxfull", "Telmihope 40", "Telmihope AM",
+        "Rabihope L", "Telmihope 40", "Telmihope AM",
         "Telmihope H", "Vertihope"
     ],
 
@@ -39,7 +39,7 @@ const data = {
         "GIKool", "Inflecheck", "Inflecheck SP", "Inflecheck T",
         "Leehope 500", "Nutrihope", "Nutrihope Gold",
         "Pericalm", "Picosulf Syrup", "Pirobis",
-        "Rabihope 20", "Rabihope DSR", "Rabihope L", "Relaxfull"
+        "Rabihope 20", "Rabihope DSR", "Rabihope L"
     ],
 
     "Gynaecologist": [
