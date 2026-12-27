@@ -26,8 +26,6 @@ const NOT_PRODUCTS = ['logo', 'bisani-pharmaceutics-full-image', 'product1', 'pr
 // corners, within 24 px of the edge.
 const TRIM = { left: 24, top: 24, right: 24, bottom: 24 };
 const TRIM_EXCEPTIONS = {
-    // No crop marks.
-    'Etifresh': { left: 0, top: 0, right: 0, bottom: 0 },
     // The bottom line of text reaches to 18 px from the edge. The marks are
     // only in the corners, so the side trim already removes them.
     'Inflecheck T': { left: 24, top: 24, right: 24, bottom: 0 },
