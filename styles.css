@@ -11,6 +11,7 @@
     --selected: #e4e9d8;
     --outline: #7d876c;      /* edges of controls */
     --line: #d8ddcc;         /* dividers */
+    --problem: #96281b;      /* something needs attention */
     --radius: 8px;
     color-scheme: light;
     accent-color: var(--olive);
@@ -25,6 +26,10 @@
 
 [hidden] {
     display: none !important;
+}
+
+html {
+    scroll-padding: 88px 0 16px;  /* keeps focused cards clear of the sticky header */
 }
 
 body {
@@ -95,6 +100,10 @@ h1:focus {
     color: #fff;
 }
 
+.button:disabled {
+    color: var(--text-soft);
+}
+
 .button:active {
     background: var(--selected);
 }
@@ -117,11 +126,8 @@ h1:focus {
 /* ====================================== */
 /* HOME                                   */
 /* ====================================== */
-.home-page {
-    background: var(--surface); /* the logo file needs pure white behind it */
-}
-
 .home {
+    background: var(--surface); /* the logo file needs pure white behind it */
     min-height: 100vh;
     min-height: 100dvh;
     padding: 32px 24px;
@@ -150,7 +156,7 @@ h1:focus {
     flex-wrap: wrap;
     justify-content: center;
     gap: 16px;
-    margin-top: 48px;
+    margin-top: 40px;
 }
 
 .home-actions .button {
@@ -159,10 +165,68 @@ h1:focus {
     font-size: 20px;
 }
 
+.home-search {
+    display: flex;
+    gap: 12px;
+    width: min(100%, 464px);
+    margin-top: 16px;
+}
+
+.home-search input {
+    padding-right: 16px;
+}
+
+.home .offline-status {
+    margin-top: 40px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
 /* ====================================== */
-/* SPECIALITIES AND ALL PRODUCTS          */
+/* OFFLINE STATUS                         */
 /* ====================================== */
-#page {
+.offline-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+    color: var(--text-soft);
+    text-align: center;
+}
+
+.offline-status strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+[data-offline-version] {
+    display: block;
+}
+
+.offline-status p:empty {
+    display: none;
+}
+
+.offline-status[data-state="ready"] strong {
+    color: var(--olive);
+}
+
+.offline-status[data-state="failed"] strong,
+.offline-status[data-state="unsupported"] strong {
+    color: var(--problem);
+}
+
+/* ====================================== */
+/* SPECIALITIES AND PRODUCT CARDS         */
+/* ====================================== */
+#listScreen {
     min-height: 100vh;
     min-height: 100dvh;
     display: flex;
@@ -175,21 +239,10 @@ h1:focus {
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: 12px 16px;
+    gap: 8px 16px;
     padding: 8px 16px;
     border-bottom: 1px solid var(--line);
     background: var(--surface);
-}
-
-.page-logo {
-    width: auto;
-    height: 52px;
-}
-
-.page-header h1 {
-    font-size: 26px;
-    line-height: 1.2;
-    white-space: nowrap;
 }
 
 .page-actions {
@@ -197,16 +250,38 @@ h1:focus {
     gap: 12px;
 }
 
+.page-logo {
+    width: auto;
+    height: 48px;
+}
+
+.page-title h1 {
+    font-size: 24px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.page-title p {
+    color: var(--text-soft);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+
+.page-title p:empty {
+    display: none;
+}
+
 .search-box {
     flex: 1;
     max-width: 440px;
+    margin-left: auto;
     position: relative;
 }
 
-.search-box input {
+input[type="search"] {
     width: 100%;
     height: 48px;
-    padding: 0 116px 0 16px;
+    padding: 0 56px 0 16px;
     border: 1px solid var(--outline);
     border-radius: var(--radius);
     background: var(--surface);
@@ -215,23 +290,31 @@ h1:focus {
     appearance: none;
 }
 
-.search-box input::placeholder {
+input[type="search"]::placeholder {
     color: var(--text-soft);
     opacity: 1;
 }
 
-.search-box input::-webkit-search-cancel-button {
+input[type="search"]::-webkit-search-cancel-button {
     display: none;
 }
 
-#resultCount {
+.search-box button {
     position: absolute;
-    right: 16px;
+    right: 0;
     top: 0;
-    line-height: 48px;
-    color: var(--text-soft);
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--olive);
+}
+
+.search-box button:active {
+    background: var(--selected);
 }
 
 #main {
@@ -241,7 +324,11 @@ h1:focus {
     width: 100%;
     max-width: 1500px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 16px;
+}
+
+.page-footer {
+    padding: 8px 16px 24px;
 }
 
 .card {
@@ -253,7 +340,9 @@ h1:focus {
     border: 1px solid var(--outline);
     border-radius: var(--radius);
     background: var(--surface);
-    text-align: left;
+    color: var(--text);
+    text-decoration: none;
+    touch-action: manipulation;
 }
 
 .card:active {
@@ -262,14 +351,14 @@ h1:focus {
 
 .card-name {
     padding: 12px 16px;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.25;
 }
 
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 16px;
 }
 
@@ -280,6 +369,36 @@ h1:focus {
     aspect-ratio: 480 / 311;
     object-fit: cover;
     border-bottom: 1px solid var(--line);
+}
+
+.product-grid .card-name {
+    padding-bottom: 4px;
+}
+
+.card-facts {
+    padding: 0 16px 12px;
+    color: var(--text-soft);
+}
+
+/* Composition and form, as printed on the artwork */
+.fact {
+    display: block;
+    line-height: 1.35;
+}
+
+.fact b {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.fact .form {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.card-facts .fact + .fact,
+.list-facts .fact + .fact {
+    margin-top: 4px;
 }
 
 /* Six cards that fill the screen: 3 x 2 sideways, 2 x 3 upright */
@@ -302,12 +421,16 @@ h1:focus {
 
 .speciality-grid .card-name {
     padding-bottom: 0;
-    font-size: 20px;
 }
 
 .card-count {
     padding: 0 16px 12px;
     color: var(--text-soft);
+}
+
+.elsewhere {
+    margin-top: 24px;
+    text-align: center;
 }
 
 .empty-state {
@@ -329,6 +452,13 @@ h1:focus {
     font-size: 18px;
 }
 
+.empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
 .missing-picture {
     display: flex;
     align-items: center;
@@ -340,224 +470,456 @@ h1:focus {
 }
 
 /* ====================================== */
-/* SPECIALITY AND PRODUCT SCREENS         */
+/* ONE PRODUCT                            */
 /* ====================================== */
-.screen-open {
-    overflow: hidden;
-}
-
-.covered {
-    visibility: hidden; /* keeps its scroll position, leaves the tab order */
-}
-
-.screen {
+#productScreen {
     position: fixed;
     inset: 0;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 72px minmax(0, 1fr) 72px;
     background: var(--ground);
 }
 
-.screen-header {
-    flex: none;
+.product-header {
+    grid-column: 1 / -1;
     display: flex;
     align-items: center;
     gap: 16px;
-    height: 64px;
-    padding: 0 16px;
+    min-height: 72px;
+    padding: 4px 8px;
     border-bottom: 1px solid var(--line);
     background: var(--surface);
 }
 
-.screen-logo {
-    width: auto;
-    height: 48px;
+/* Icon above a short label: large to touch, narrow enough to leave room for text */
+.tool {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 2px;
+    width: 80px;
+    min-height: 60px;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--olive);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.05;
 }
 
-.screen-title {
+.tool:active {
+    background: var(--selected);
+}
+
+.tools {
+    flex: none;
+    display: flex;
+    gap: 8px;
+}
+
+.product-title {
+    flex: none;
+    max-width: 240px;
+}
+
+.product-title h1 {
+    font-size: 26px;
+    line-height: 1.15;
+}
+
+.product-title p {
+    color: var(--text-soft);
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+}
+
+.facts {
     flex: 1;
     min-width: 0;
-    display: flex;
-    align-items: baseline;
-    gap: 4px 16px;
-}
-
-.screen-title h1 {
-    font-size: 28px;
-    line-height: 1.15;
-    white-space: nowrap;
-}
-
-.screen-title p {
-    color: var(--text-soft);
     font-size: 18px;
-    line-height: 1.2;
-    white-space: nowrap;
 }
 
-.name-list button {
+.facts .fact b {
+    margin-right: 6px;
+}
+
+.facts .marked {
+    margin-left: -8px;
+    padding-left: 8px;
+    border-radius: 4px;
+    background: var(--selected);
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    justify-self: center;
+    width: 56px;
+    height: 144px;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--olive);
+    font-weight: 600;
+}
+
+.step .icon {
+    width: 32px;
+    height: 32px;
+}
+
+.step span {
+    display: none;
+}
+
+.step:active {
+    background: var(--selected);
+}
+
+.step:disabled {
+    border-color: var(--line);
+    background: none;
+    color: #a9b09b;
+    cursor: default;
+}
+
+.stage {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;     /* swipe and pinch are handled in script.js */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.stage.zoomed {
+    cursor: grab;
+}
+
+.sheet {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+}
+
+.crop {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.crop img {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    pointer-events: none;
+}
+
+.crop.from-right {
+    animation: arrive 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    --from: 48px;
+}
+
+.crop.from-left {
+    animation: arrive 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    --from: -48px;
+}
+
+@keyframes arrive {
+    from {
+        transform: translateX(var(--from));
+        opacity: 0.4;
+    }
+}
+
+.picture-note {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 12px 16px;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.zoom-buttons {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    gap: 8px;
+}
+
+.zoom-buttons .button {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+}
+
+.halves {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px;
+}
+
+.halves button {
+    flex: 1;
+    max-width: 220px;
+    min-height: 48px;
+    border: 1px solid var(--outline);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--olive);
+    font-weight: 600;
+}
+
+.halves button[aria-pressed="true"] {
+    border-color: var(--olive);
+    background: var(--olive);
+    color: #fff;
+}
+
+/* ====================================== */
+/* LIST PANEL OVER A PRODUCT              */
+/* ====================================== */
+#productList {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(420px, 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-left: 1px solid var(--outline);
+    background: var(--surface);
+    color: var(--text);
+}
+
+#productList[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+#productList::backdrop {
+    background: rgb(27 33 18 / 0.45);
+}
+
+.list-header {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 8px 8px 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.list-header h2 {
+    flex: 1;
+    font-size: 20px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.list-header .search-box {
+    flex: 1 0 100%;
+    max-width: none;
+    padding-right: 8px;
+}
+
+.list-header .search-box button {
+    right: 8px;
+}
+
+#listItems {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+}
+
+#listItems button {
     display: block;
     width: 100%;
-    min-height: 48px;
+    min-height: 56px;
     padding: 8px;
     border: 1px solid transparent;
     border-radius: var(--radius);
     background: none;
-    font-size: 16px;
-    line-height: 1.25;
     text-align: left;
 }
 
-.name-list button:active {
+#listItems li + li {
+    border-top: 1px solid var(--line);
+}
+
+#listItems button:active {
     background: var(--selected);
 }
 
-.name-list button[aria-current] {
+#listItems button[aria-current] {
     border-color: var(--olive);
     background: var(--selected);
-    color: var(--olive);
-    font-weight: 700;
 }
 
-.name-list button:focus-visible {
+#listItems button:focus-visible {
     outline-offset: -3px;
 }
 
-/* Speciality: illustration on the left, names on the right */
-.speciality-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-}
-
-.speciality-picture {
-    flex: 0 0 38%;
-}
-
-.speciality-picture img,
-.speciality-picture .missing-picture {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 38%;
-}
-
-.speciality-body .name-list {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    align-content: start;
-    gap: 8px;
-    padding: 24px;
-    overflow-y: auto;
-}
-
-.speciality-body .name-list button {
-    min-height: 52px;
-    padding: 8px 16px;
-    border-color: var(--outline);
-    background: var(--surface);
+.list-name {
     font-size: 18px;
     font-weight: 600;
 }
 
-.speciality-body .name-list button:active {
-    background: var(--selected);
+.list-facts {
+    display: block;
+    color: var(--text-soft);
 }
 
-/* Product: picture as large as the screen allows, names in a narrow column */
-.product-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-}
-
-.product-picture {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.product-picture img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.product-body nav {
-    flex: 0 0 164px;
-    padding: 8px;
-    overflow-y: auto;
-    border-left: 1px solid var(--line);
-    background: var(--surface);
+.list-empty {
+    padding: 16px 8px;
+    color: var(--text-soft);
+    font-size: 18px;
 }
 
 /* ====================================== */
 /* UPRIGHT TABLET AND PHONE               */
 /* ====================================== */
 @media (orientation: portrait) {
-    .product-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
     .speciality-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .speciality-body,
-    .product-body {
-        flex-direction: column;
+    #productScreen {
+        grid-template: auto auto minmax(0, 1fr) auto / 1fr 1fr;
     }
 
-    .speciality-picture {
-        flex: 0 0 36%;
-        min-height: 0;
+    .product-header {
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        padding: 8px;
     }
 
-    .product-picture {
-        flex: none;
-        background: var(--surface);
-    }
-
-    .product-picture img {
-        height: auto;
-    }
-
-    .product-picture .missing-picture {
-        width: 100%;
-        aspect-ratio: 1552 / 1007;
-    }
-
-    .product-body nav {
+    .product-title {
         flex: 1;
-        min-height: 0;
-        padding: 16px;
-        border-top: 1px solid var(--line);
-        border-left: none;
+        max-width: none;
+        min-width: 0;
     }
 
-    .product-body .name-list {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    .facts {
+        order: 1;
+        flex: 1 0 100%;
+        padding: 0 8px 4px;
+        font-size: 20px;
+    }
+
+    .facts:empty {
+        display: none;
+    }
+
+    .stage {
+        grid-area: 3 / 1 / 4 / -1;
+    }
+
+    .step {
+        grid-row: 4;
+        justify-content: space-between;
         gap: 8px;
+        width: calc(100% - 16px);
+        height: 64px;
+        margin: 8px;
+        padding: 0 16px 0 8px;
+        font-size: 18px;
     }
 
-    .product-body .name-list button {
-        border-color: var(--line);
+    .step.next {
+        padding: 0 8px 0 16px;
     }
 
-    .product-body .name-list button[aria-current] {
-        border-color: var(--olive);
+    .step span {
+        display: block;
+        flex: 1;
+        overflow: hidden;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .step.next span {
+        text-align: right;
     }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) and (orientation: landscape) {
+    #productScreen {
+        grid-template-columns: 56px minmax(0, 1fr) 56px;
+    }
+
+    .step {
+        width: 48px;
+    }
+
+    .product-header {
+        gap: 12px;
+    }
+
+    .product-title {
+        max-width: 180px;
+    }
+
+    .product-title h1 {
+        font-size: 24px;
+    }
+
+    .facts {
+        font-size: 16px;
+    }
+
+    .tool {
+        width: 76px;
+    }
+}
+
+@media (max-width: 1100px) {
+    .page-logo {
+        display: none;
+    }
+}
+
+@media (max-width: 700px) {
+    html {
+        scroll-padding-top: 136px;
+    }
+
     .page-header {
         flex-wrap: wrap;
-        padding: 8px 16px;
+    }
+
+    .page-title {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .page-title h1 {
+        font-size: 20px;
+        white-space: normal;
     }
 
     .search-box {
@@ -566,36 +928,20 @@ h1:focus {
         max-width: none;
     }
 
-    .screen-logo {
-        display: none;
-    }
-
-    #main {
-        padding: 16px;
-    }
-}
-
-@media (max-width: 560px) {
-    .page-header h1 {
-        order: 1;
-        flex: 1 0 100%;
-        font-size: 22px;
-    }
-
-    .page-logo {
-        height: 44px;
-    }
-
     .page-actions {
         gap: 8px;
+    }
+
+    .page-actions .icon {
+        display: none;
     }
 
     .button {
         padding: 0 14px;
     }
 
-    .page-actions .icon {
-        display: none;
+    #main {
+        padding: 12px;
     }
 
     .product-grid {
@@ -608,59 +954,76 @@ h1:focus {
     }
 
     .card-name {
-        padding: 10px 12px;
-        font-size: 16px;
+        padding: 8px 12px;
+        font-size: 18px;
     }
 
-    .speciality-grid .card-name {
-        font-size: 17px;
-    }
-
+    .card-facts,
     .card-count {
         padding: 0 12px 10px;
     }
 
-    .screen-header {
+    .product-header {
         gap: 8px;
-        padding: 0 8px;
     }
 
-    .screen-header .icon {
-        display: none;
-    }
-
-    .screen-title {
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        text-align: center;
-    }
-
-    .screen-title h1 {
+    .product-title h1 {
         font-size: 19px;
-        white-space: normal;
     }
 
-    .screen-title p {
-        font-size: 14px;
+    .product-title p {
+        font-size: 16px;
     }
 
-    .speciality-body .name-list,
-    .product-body nav {
-        padding: 12px;
+    .facts {
+        font-size: 16px;
     }
 
-    .speciality-body .name-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .tools {
+        gap: 4px;
     }
 
-    .speciality-body .name-list button {
-        padding: 8px 12px;
+    .tool {
+        width: 58px;
+        gap: 2px;
+        font-size: 12px;
+    }
+
+    .home-search input {
+        font-size: 16px;
+    }
+
+    .halves button {
+        font-size: 15px;
+    }
+
+    .step {
         font-size: 16px;
     }
 }
 
-/* Nothing on the site animates. This keeps it so if motion is added later. */
+/* A phone held sideways */
+@media (max-height: 480px) and (orientation: landscape) {
+    .product-header {
+        min-height: 0;
+        padding: 2px 8px;
+    }
+
+    .tool {
+        min-height: 48px;
+        gap: 0;
+        font-size: 12px;
+    }
+
+    .facts {
+        font-size: 14px;
+    }
+
+    .step {
+        height: 112px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
