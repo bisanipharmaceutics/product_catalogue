@@ -36,15 +36,19 @@ const TRIM_EXCEPTIONS = {
 
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-// Icons for the tablet's Home screen: the logo mark on white, with enough space
-// around it for Android to crop the corners.
+// Icons for the tablet's Home screen: the logo mark on black, with enough space
+// around it for Android to crop the corners. The dark greens are brightened the
+// same way as the logo in index.html.
 async function makeIcons() {
+    const lift = Uint8Array.from({ length: 256 }, (_, value) => Math.round(255 * (value / 255) ** 0.6));
     for (const size of [180, 192, 512]) {
-        const mark = await sharp(path.join(SRC, 'bisani_pharmaceutics_logo_only_B.png'))
+        const { data, info } = await sharp(path.join(SRC, 'bisani_pharmaceutics_logo_only_B_black_bg.png'))
+            .flatten({ background: '#000000' })
             .resize({ height: Math.round(size * 0.56) })
-            .toBuffer();
-        await sharp({ create: { width: size, height: size, channels: 3, background: '#ffffff' } })
-            .composite([{ input: mark }])
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+        await sharp({ create: { width: size, height: size, channels: 3, background: '#000000' } })
+            .composite([{ input: data.map(value => lift[value]), raw: info }])
             .png({ palette: true })
             .toFile(path.join(OUT, `icon-${size}.png`));
     }
